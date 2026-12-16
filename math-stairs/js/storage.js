@@ -11,12 +11,12 @@ function json(k, def) { try { const v = JSON.parse(get(k)); return v && typeof v
 export const DEFAULT_TEACHER = { revives: CONFIG.REVIVES_MAX, difficulty: 'auto', piFixed: false, enabled: {} };
 
 export const store = {
-  coins: 0, owned: ['compy'], selected: 'compy',
+  coins: 0, owned: ['compy'], selected: 'compy', totalFloors: 0, totalGames: 0, maxCombo: 0,
   best: 0, totalCorrect: 0, totalQuiz: 0, muted: true, typeStats: {}, teacher: { ...DEFAULT_TEACHER },
   load() {
     this.best = int('best'); this.totalCorrect = int('totalCorrect'); this.totalQuiz = int('totalQuiz');
     this.muted = get('muted') !== '0';
-    this.coins = int('coins');
+    this.coins = int('coins'); this.totalFloors = int('totalFloors'); this.totalGames = int('totalGames'); this.maxCombo = int('maxCombo');
     const ow = (() => { try { const v = JSON.parse(get('owned')); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : null; } catch (e) { return null; } })();
     this.owned = ow && ow.length ? ow : ['compy'];
     if (!this.owned.includes('compy')) this.owned.unshift('compy');
@@ -29,6 +29,10 @@ export const store = {
     if (!['auto', 'easy', 'normal', 'hard'].includes(this.teacher.difficulty)) this.teacher.difficulty = 'auto';
     set('version', CONFIG.SAVE_VERSION);
   },
+  saveRun(floor, combo) {
+    this.totalFloors += floor; this.totalGames++; this.maxCombo = Math.max(this.maxCombo, combo);
+    set('totalFloors', String(this.totalFloors)); set('totalGames', String(this.totalGames)); set('maxCombo', String(this.maxCombo));
+  },
   saveChars() { set('coins', String(this.coins)); set('owned', JSON.stringify(this.owned)); set('selected', this.selected); },
   saveBest() { set('best', String(this.best)); },
   saveMuted() { set('muted', this.muted ? '1' : '0'); },
@@ -40,7 +44,8 @@ export const store = {
   },
   saveTeacher() { set('teacher', JSON.stringify(this.teacher)); },
   resetRecords() {
-    for (const k of ['best', 'totalCorrect', 'totalQuiz', 'typeStats', 'coins', 'owned', 'selected']) del(k);
+    for (const k of ['best', 'totalCorrect', 'totalQuiz', 'typeStats', 'coins', 'owned', 'selected', 'totalFloors', 'totalGames', 'maxCombo']) del(k);
+    this.totalFloors = 0; this.totalGames = 0; this.maxCombo = 0;
     this.coins = 0; this.owned = ['compy']; this.selected = 'compy';
     this.best = 0; this.totalCorrect = 0; this.totalQuiz = 0; this.typeStats = {};
   },

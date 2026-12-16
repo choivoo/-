@@ -8,7 +8,7 @@ import { drawWindow, dither, Button, rect } from '../ui.js';
 import { sysText } from '../text.js';
 import { store } from '../storage.js';
 import { play } from '../audio.js';
-import { checkUnlocks, coinsFor, drawChar, RARITY } from '../characters.js';
+import { checkUnlocks, coinsFor, drawChar, RARITY, nextGoal, unlockText } from '../characters.js';
 import { confetti, updateEffects, drawEffects, clearEffects } from '../effects.js';
 
 const btnAgain = new Button('again', 20, 0, 120, 28, { fill: 'B' });
@@ -33,9 +33,11 @@ export const gameoverScene = {
     game.newRecord = game.floor > store.best;
     if (game.newRecord) { store.best = game.floor; store.saveBest(); play('record'); confetti(80, 80, 40, false); }
     game.best = store.best;
-    this.earned = coinsFor(game.floor, game.quizCorrectThisRun);
+    store.saveRun(game.floor, game.maxCombo);
+    this.earned = coinsFor(game.floor, game.quizCorrectThisRun, game.newRecord);
     store.coins += this.earned; store.saveChars();
     this.newChars = checkUnlocks();
+    this.goal = nextGoal();
     if (this.newChars.length) play('record');
     this.cheer = cheerText();
   },
@@ -75,6 +77,10 @@ export const gameoverScene = {
     if (this.newChars.length) {
       const c = this.newChars[0];
       sysText(octx, `새 캐릭터! [${RARITY[c.rarity].name}] ${c.name}${this.newChars.length > 1 ? ` 외 ${this.newChars.length - 1}` : ''}`, 54, screen.H - 98, { width: 90, size: 7, color: 'Y', maxLines: 3, shadow: 'D' });
+    }
+    if (!this.newChars.length && this.goal) {
+      const { c, p } = this.goal;
+      sysText(octx, `다음 캐릭터 [${RARITY[c.rarity].name}] ${unlockText(c)} (지금 ${p.now})`, 8, (this.cheerY || 160) + 22, { width: 144, size: 6, color: 'W', align: 'center', shadow: 'K', maxLines: 2 });
     }
     if (!this.newChars.length) sysText(octx, this.cheer, 8, this.cheerY || 160, { width: 144, size: 8, color: 'Y', align: 'center', shadow: 'K', maxLines: 2 });
   },

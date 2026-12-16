@@ -109,12 +109,22 @@ assert('채점', 'fmt 끝자리 0 지우기', fmt(78.5) === '78.5' && fmt(25) ==
 
 // ---- 캐릭터 ----
 {
-  const { CHARACTERS, coinsFor, RARITY } = await import('./characters.js');
+  const { CHARACTERS, coinsFor, RARITY, frameData } = await import('./characters.js');
+  assert('캐릭터', `캐릭터 수 100~200 (${CHARACTERS.length})`, CHARACTERS.length >= 100 && CHARACTERS.length <= 200);
   assert('캐릭터', '캐릭터 id 중복 없음', new Set(CHARACTERS.map((c) => c.id)).size === CHARACTERS.length);
-  assert('캐릭터', '희귀도 4단계 모두 있음', ['N', 'R', 'E', 'L'].every((r) => CHARACTERS.some((c) => c.rarity === r)));
+  assert('캐릭터', '이름 중복 없음', new Set(CHARACTERS.map((c) => c.name)).size === CHARACTERS.length);
+  assert('캐릭터', '희귀도 5단계 모두 있음', ['N', 'R', 'E', 'L', 'M'].every((r) => CHARACTERS.some((c) => c.rarity === r)));
   assert('캐릭터', '모든 희귀도 정의됨', CHARACTERS.every((c) => RARITY[c.rarity]));
-  assert('캐릭터', '기본 캐릭터 1개', CHARACTERS.filter((c) => c.unlock.type === 'default').length === 1);
-  assert('캐릭터', '코인 공식 (25층, 2문제 → 12)', coinsFor(25, 2) === 12);
+  assert('캐릭터', '기본 캐릭터 1개', CHARACTERS.filter((c) => c.unlock.type === 'default').length === 1 && CHARACTERS[0].id === 'compy');
+  assert('캐릭터', '모든 해금 값이 양수', CHARACTERS.every((c) => c.unlock.type === 'default' || c.unlock.v > 0));
+  let okF = true, bad = '';
+  const FR = ['compyStandA', 'compyStandB', 'compyClimbA', 'compyClimbB', 'compyFall'];
+  for (const c of CHARACTERS) for (const f of FR) {
+    const g = frameData(c, f);
+    if (g.length !== 16 || g.some((r) => r.length !== 16)) { okF = false; bad = c.name + f + ' ' + g.length; }
+  }
+  assert('캐릭터', '모든 캐릭터 5프레임이 16x16', okF, bad);
+  assert('캐릭터', '코인 공식 (25층, 2문제 → 12)', coinsFor(25, 2) === 12 && coinsFor(25, 2, true) === 22);
 }
 
 // ---- 결과 표 ----

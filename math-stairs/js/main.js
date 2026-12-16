@@ -19,7 +19,7 @@ import { rotateScene } from './scenes/rotate.js';
 import { helpScene } from './scenes/help.js';
 import { teacherScene } from './scenes/teacher.js';
 import { charsScene } from './scenes/chars.js';
-import { checkUnlocks } from './characters.js';
+import { checkUnlocks, tickChars } from './characters.js';
 
 const canvas = document.getElementById('game');
 initScreen(canvas);
@@ -79,7 +79,7 @@ function loop(now) {
     present(); rotateScene.drawOverlay(screen.ctx);
   } else {
     if (game.lockT > 0) game.lockT -= dt;
-    game.time += dt;
+    game.time += dt; tickChars(dt);
     updateTransition(dt);
     game.scene.update(dt);
     game.scene.draw(ctx);
