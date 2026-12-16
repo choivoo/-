@@ -11,10 +11,16 @@ function json(k, def) { try { const v = JSON.parse(get(k)); return v && typeof v
 export const DEFAULT_TEACHER = { revives: CONFIG.REVIVES_MAX, difficulty: 'auto', piFixed: false, enabled: {} };
 
 export const store = {
+  coins: 0, owned: ['compy'], selected: 'compy',
   best: 0, totalCorrect: 0, totalQuiz: 0, muted: true, typeStats: {}, teacher: { ...DEFAULT_TEACHER },
   load() {
     this.best = int('best'); this.totalCorrect = int('totalCorrect'); this.totalQuiz = int('totalQuiz');
     this.muted = get('muted') !== '0';
+    this.coins = int('coins');
+    const ow = (() => { try { const v = JSON.parse(get('owned')); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : null; } catch (e) { return null; } })();
+    this.owned = ow && ow.length ? ow : ['compy'];
+    if (!this.owned.includes('compy')) this.owned.unshift('compy');
+    this.selected = this.owned.includes(get('selected')) ? get('selected') : 'compy';
     this.typeStats = json('typeStats', {});
     const t = json('teacher', {});
     this.teacher = { ...DEFAULT_TEACHER, ...t, enabled: { ...(t.enabled || {}) } };
@@ -23,6 +29,7 @@ export const store = {
     if (!['auto', 'easy', 'normal', 'hard'].includes(this.teacher.difficulty)) this.teacher.difficulty = 'auto';
     set('version', CONFIG.SAVE_VERSION);
   },
+  saveChars() { set('coins', String(this.coins)); set('owned', JSON.stringify(this.owned)); set('selected', this.selected); },
   saveBest() { set('best', String(this.best)); },
   saveMuted() { set('muted', this.muted ? '1' : '0'); },
   recordQuiz(type, correct) {
@@ -33,7 +40,8 @@ export const store = {
   },
   saveTeacher() { set('teacher', JSON.stringify(this.teacher)); },
   resetRecords() {
-    for (const k of ['best', 'totalCorrect', 'totalQuiz', 'typeStats']) del(k);
+    for (const k of ['best', 'totalCorrect', 'totalQuiz', 'typeStats', 'coins', 'owned', 'selected']) del(k);
+    this.coins = 0; this.owned = ['compy']; this.selected = 'compy';
     this.best = 0; this.totalCorrect = 0; this.totalQuiz = 0; this.typeStats = {};
   },
 };

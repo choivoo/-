@@ -11,6 +11,8 @@ import { store } from '../storage.js';
 import { play } from '../audio.js';
 import { drawSoundButton } from '../world.js';
 import { toggleMute } from '../main-helpers.js';
+import { drawChar } from '../characters.js';
+const btnChars = new Button('chars', 40, 0, 80, 20, { fill: 'O' });
 
 const btnHelp = new Button('help', 4, 4, 14, 14), btnSound = new Button('sound', 142, 4, 14, 14);
 const bg = new Background(7);
@@ -47,8 +49,10 @@ export const titleScene = {
     for (let i = 0; i < 4; i++) drawSprite(ctx, 'stair', 80 + [-12, 0, 12, 24][i] - 6, cy + 30 - i * 10);
     const hop = inStep < 0.1 ? -3 : 0;
     const sx = 80 + [-12, 0, 12, 24][Math.min(3, step)];
-    drawSprite(ctx, inStep < 0.1 ? 'compyClimbB' : (Math.floor(this.t * 2) % 2 ? 'compyStandB' : 'compyStandA'), sx - 8, cy + 30 - step * 10 - 16 + hop, false);
+    drawChar(ctx, inStep < 0.1 ? 'compyClimbB' : (Math.floor(this.t * 2) % 2 ? 'compyStandB' : 'compyStandA'), sx - 8, cy + 30 - step * 10 - 16 + hop, false);
     drawText(ctx, `BEST ${store.best}F`, 80, cy + 40, { align: 'center', color: 'W', shadow: 'K' });
+    btnChars.set(40, cy + 52, 80, 20); btnChars.update(0); btnChars.draw(ctx, null);
+    drawText(ctx, '★' + store.coins, 4, 22, { color: 'Y', shadow: 'K' });
     rect(ctx, 20, H - 74, 120, 46, 'K'); dither(ctx, 21, H - 73, 118, 44, 0.5, 'D');
     if (Math.floor(this.t / 0.5) % 2 === 0) drawText(ctx, 'TAP TO START', 80, H - 70, { align: 'center', color: 'W', shadow: 'K' });
     drawText(ctx, `정답 모은 수 ${store.totalCorrect}`, 80, H - 50, { align: 'center', color: 'Y', shadow: 'K' });
@@ -62,12 +66,14 @@ export const titleScene = {
     }
   },
   drawOverlay(octx) {
+    sysText(octx, '캐릭터 도감', 40, Math.round(screen.H * 0.5) + 57, { width: 80, size: 8, color: 'W', align: 'center', shadow: 'K', maxLines: 1 });
     if (game.updateReady) sysText(octx, '새 버전이 있어요. 탭해서 새로고침', 28, screen.H - 25, { width: 128, size: 6, color: 'W', shadow: 'K', maxLines: 2 });
   },
   onPointer(e) {
     if (e.type === 'down') {
       if (btnHelp.hit(e.x, e.y, 4)) { btnHelp.press(); play('select'); go('help'); return; }
       if (btnSound.hit(e.x, e.y, 4)) { btnSound.press(); toggleMute(); return; }
+      if (btnChars.hit(e.x, e.y, 3)) { btnChars.press(); play('select'); go('chars'); return; }
       if (game.updateReady && e.y > screen.H - 30 && e.x < 140) { location.reload(); return; }
       if (e.y >= 30 && e.y <= 84) { this.holdT = 0; this.holdId = e.id; } // 로고 길게 누르기 → 교사 설정
       this.pendingStart = true;

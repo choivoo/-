@@ -13,6 +13,8 @@ import { drawText } from './font.js';
 import { rect, drawButton, drawGaugeBar, drawLives, dither, Button } from './ui.js';
 import { drawEffects, fx } from './effects.js';
 import { isMuted } from './audio.js';
+import { drawChar, charById } from './characters.js';
+import { store } from './storage.js';
 
 export const world = {
   stairs: null, player: new Player(), cam: new Camera(), gauge: new Gauge(), combo: new Combo(), bg: new Background(1),
@@ -82,7 +84,8 @@ export function drawWorld(ctx, { hud = true, buttons = true, showPlayer = true }
   if (showPlayer && p.visible && !(p.inv > 0 && Math.floor(p.inv / 0.1) % 2 === 1)) {
     const f = p.frame();
     const [sx, sy] = toScreen(p.wx, p.wy);
-    drawSprite(ctx, f.name, sx - 8, sy - 16, f.flip);
+    drawChar(ctx, f.name, sx - 8, sy - 16, f.flip);
+    if (charById(store.selected).sparkle && Math.floor(game.time * 6) % 3 === 0) drawSprite(ctx, 'starTiny', sx - 9 + ((game.time * 37) % 18), sy - 18 + ((game.time * 23) % 14));
     if (world.combo.count >= 5 && p.state !== 'fall') drawText(ctx, 'x' + world.combo.count, sx, sy - 25, { align: 'center', color: 'W', shadow: 'K' });
   }
   drawEffects(ctx, toScreen);

@@ -18,6 +18,8 @@ import { gameoverScene } from './scenes/gameover.js';
 import { rotateScene } from './scenes/rotate.js';
 import { helpScene } from './scenes/help.js';
 import { teacherScene } from './scenes/teacher.js';
+import { charsScene } from './scenes/chars.js';
+import { checkUnlocks } from './characters.js';
 
 const canvas = document.getElementById('game');
 initScreen(canvas);
@@ -26,8 +28,9 @@ initDebug(new URLSearchParams(location.search));
 store.load();
 game.best = store.best; game.muted = store.muted; game.revivesMax = store.teacher.revives;
 setMuted(store.muted);
+checkUnlocks();
 warmSprites();
-[titleScene, playScene, fallScene, quizScene, reviveScene, gameoverScene, helpScene, teacherScene, galleryScene].forEach(registerScene);
+[titleScene, playScene, fallScene, quizScene, reviveScene, gameoverScene, helpScene, teacherScene, galleryScene, charsScene].forEach(registerScene);
 switchNow('title');
 
 // 첫 사용자 입력에서 오디오 준비(자동 재생 정책)

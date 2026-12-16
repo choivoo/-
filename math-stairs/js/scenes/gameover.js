@@ -4,10 +4,11 @@ import { game, go } from '../game.js';
 import { screen } from '../screen.js';
 import { world, drawWorld } from '../world.js';
 import { drawText } from '../font.js';
-import { drawWindow, dither, Button } from '../ui.js';
+import { drawWindow, dither, Button, rect } from '../ui.js';
 import { sysText } from '../text.js';
 import { store } from '../storage.js';
 import { play } from '../audio.js';
+import { checkUnlocks, coinsFor, drawChar, RARITY } from '../characters.js';
 import { confetti, updateEffects, drawEffects, clearEffects } from '../effects.js';
 
 const btnAgain = new Button('again', 20, 0, 120, 28, { fill: 'B' });
@@ -32,6 +33,10 @@ export const gameoverScene = {
     game.newRecord = game.floor > store.best;
     if (game.newRecord) { store.best = game.floor; store.saveBest(); play('record'); confetti(80, 80, 40, false); }
     game.best = store.best;
+    this.earned = coinsFor(game.floor, game.quizCorrectThisRun);
+    store.coins += this.earned; store.saveChars();
+    this.newChars = checkUnlocks();
+    if (this.newChars.length) play('record');
     this.cheer = cheerText();
   },
   update(dt) { this.t += dt; world.bg.update(dt); updateEffects(dt); btnAgain.update(dt); btnHome.update(dt); },
@@ -50,8 +55,14 @@ export const gameoverScene = {
     drawText(ctx, game.floor + 'F', 80, y + 8, { scale: 3, align: 'center', color: 'B', shadow: 'L' });
     if (game.newRecord) drawText(ctx, 'NEW RECORD!', 80, y + 33, { align: 'center', color: RAINBOW[Math.floor(this.t * 10) % RAINBOW.length], shadow: 'K' });
     drawText(ctx, 'BEST ' + store.best + 'F', 80, y + 45, { align: 'center', color: 'K' });
-    drawText(ctx, `문제 ${game.quizCorrectThisRun} / ${game.quizTotalThisRun}`, 80, y + 55, { align: 'center', color: 'K' });
-    drawText(ctx, 'MAX COMBO ' + game.maxCombo, 80, y + 71, { align: 'center', color: 'K' });
+    drawText(ctx, `문제 ${game.quizCorrectThisRun} / ${game.quizTotalThisRun}`, 80, y + 52, { align: 'center', color: 'K' });
+    drawText(ctx, 'MAX COMBO ' + game.maxCombo, 80, y + 67, { align: 'center', color: 'K' });
+    drawText(ctx, `★+${this.earned}  (${store.coins})`, 80, y + 80, { align: 'center', color: 'O' });
+    if (this.newChars.length) {
+      const c = this.newChars[0], by = H - 104;
+      rect(ctx, 14, by, 132, 36, RARITY[c.rarity].color); rect(ctx, 16, by + 2, 128, 32, 'K');
+      drawChar(ctx, 'compyClimbB', 20, by + 2, false, c.id, 2);
+    }
     this.cheerY = y + 100;
     btnAgain.set(20, H - 62, 120, 28); btnHome.set(45, H - 28, 70, 18);
     const lock = game.lockT > 0;
@@ -61,7 +72,11 @@ export const gameoverScene = {
     drawEffects(ctx, null);
   },
   drawOverlay(octx) {
-    sysText(octx, this.cheer, 8, this.cheerY || 160, { width: 144, size: 8, color: 'Y', align: 'center', shadow: 'K', maxLines: 2 });
+    if (this.newChars.length) {
+      const c = this.newChars[0];
+      sysText(octx, `새 캐릭터! [${RARITY[c.rarity].name}] ${c.name}${this.newChars.length > 1 ? ` 외 ${this.newChars.length - 1}` : ''}`, 54, screen.H - 98, { width: 90, size: 7, color: 'Y', maxLines: 3, shadow: 'D' });
+    }
+    if (!this.newChars.length) sysText(octx, this.cheer, 8, this.cheerY || 160, { width: 144, size: 8, color: 'Y', align: 'center', shadow: 'K', maxLines: 2 });
   },
   onPointer(e) {
     if (e.type !== 'down') return;

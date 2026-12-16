@@ -1,6 +1,6 @@
 // 서비스 워커: 설치 때 모든 정적 파일을 캐시하고, 캐시 우선으로 응답한다.
 // 배포할 때마다 VERSION 숫자를 올린다(js/config.js 의 VERSION 과 맞춘다).
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const CACHE = `mathstairs-v${VERSION}`;
 const FILES = [
   './', './index.html', './style.css', './manifest.json',
@@ -12,7 +12,7 @@ const FILES = [
   './js/ui.js', './js/world.js', './js/main-helpers.js', './js/debug.js', './js/debug-info.js',
   './js/scenes/title.js', './js/scenes/play.js', './js/scenes/fall.js', './js/scenes/quiz.js',
   './js/scenes/revive.js', './js/scenes/gameover.js', './js/scenes/rotate.js', './js/scenes/help.js',
-  './js/scenes/teacher.js',
+  './js/scenes/teacher.js', './js/scenes/chars.js', './js/characters.js',
 ];
 
 self.addEventListener('install', (e) => {

@@ -6,6 +6,7 @@ import { stairWX, stairWY } from '../player.js';
 import { drawSprite } from '../sprites.js';
 import { ring, updateEffects, clearEffects } from '../effects.js';
 import { play } from '../audio.js';
+import { drawChar } from '../characters.js';
 
 export const reviveScene = {
   name: 'revive', t: 0,
@@ -31,7 +32,7 @@ export const reviveScene = {
     drawWorld(ctx, { showPlayer: false });
     const [sx, sy] = toScreen(p.wx, wy);
     drawSprite(ctx, 'stairStar', sx - 6, sy);
-    drawSprite(ctx, k < 1 ? 'compyClimbB' : 'compyStandA', sx - 8, sy - 16, p.facing < 0);
+    drawChar(ctx, k < 1 ? 'compyClimbB' : 'compyStandA', sx - 8, sy - 16, p.facing < 0);
     p.visible = true;
   },
   onPointer() { },

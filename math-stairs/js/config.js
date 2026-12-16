@@ -1,5 +1,5 @@
 // 모든 튜닝 수치는 이 파일 한 곳에만 둔다. (README "튜닝 기록" 참고)
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 
 export const GAUGE = {
   DRAIN_BASE: 14,       // 시작 시 초당 14% 감소

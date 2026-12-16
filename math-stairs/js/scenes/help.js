@@ -8,6 +8,7 @@ import { sysText } from '../text.js';
 import { play } from '../audio.js';
 import { Background } from '../background.js';
 import { drawFigure } from '../quizView.js';
+import { drawChar } from '../characters.js';
 
 const prev = new Button('prev', 10, 0, 30, 20, { fill: 'B' }), next = new Button('next', 120, 0, 30, 20, { fill: 'B' });
 const close = new Button('close', 50, 0, 60, 20, { fill: 'R' });
@@ -34,7 +35,7 @@ export const helpScene = {
       const dirs = [1, 1, -1, -1];
       for (let i = 0; i < 5; i++) drawSprite(ctx, 'stair', 74 + [0, 12, 24, 12, 0][i] - 6, cy + 20 - i * 10);
       const xs = [0, 12, 24, 12], ys = [0, 10, 20, 30];
-      drawSprite(ctx, 'compyStandA', 74 + xs[step] - 8, cy + 20 - ys[step] - 16, dirs[step] < 0);
+      drawChar(ctx, 'compyStandA', 74 + xs[step] - 8, cy + 20 - ys[step] - 16, dirs[step] < 0);
       drawButton(ctx, 16, cy + 36, 40, 26, { fill: 'T', pressed: step === 2 }); drawSprite(ctx, 'iconTurn', 30, cy + 42);
       drawButton(ctx, 104, cy + 36, 40, 26, { fill: 'B', pressed: step === 1 }); drawSprite(ctx, 'iconUp', 118, cy + 42);
     } else if (this.page === 1) {

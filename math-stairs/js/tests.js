@@ -107,6 +107,16 @@ assert('채점', 'fmt 끝자리 0 지우기', fmt(78.5) === '78.5' && fmt(25) ==
   const g = new Gauge(); g.tick(1, 0); assert('규칙', '1초 후 게이지 86%', Math.abs(g.value - 86) < 1e-9);
 }
 
+// ---- 캐릭터 ----
+{
+  const { CHARACTERS, coinsFor, RARITY } = await import('./characters.js');
+  assert('캐릭터', '캐릭터 id 중복 없음', new Set(CHARACTERS.map((c) => c.id)).size === CHARACTERS.length);
+  assert('캐릭터', '희귀도 4단계 모두 있음', ['N', 'R', 'E', 'L'].every((r) => CHARACTERS.some((c) => c.rarity === r)));
+  assert('캐릭터', '모든 희귀도 정의됨', CHARACTERS.every((c) => RARITY[c.rarity]));
+  assert('캐릭터', '기본 캐릭터 1개', CHARACTERS.filter((c) => c.unlock.type === 'default').length === 1);
+  assert('캐릭터', '코인 공식 (25층, 2문제 → 12)', coinsFor(25, 2) === 12);
+}
+
 // ---- 결과 표 ----
 const t = document.getElementById('t');
 let pass = 0;
