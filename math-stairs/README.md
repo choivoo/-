@@ -210,3 +210,7 @@ math-stairs/
 
 ## 라이선스
 학교 수업용으로 자유롭게 쓰고 고쳐도 됩니다.
+
+## 배포 정보
+- 주소: https://math-stairs-circle.netlify.app
+- 참고: Netlify가 무료 사이트에 넣는 관리 도구 스크립트(`/.netlify/scripts/hud`) 때문에 콘솔에 CSP 경고 1줄이 보일 수 있습니다. 게임과 무관하며, Netlify → Project configuration → Deploy Previews → "Netlify Drawer"를 끄면 사라집니다.

@@ -43,7 +43,7 @@ export class Background {
       x.globalCompositeOperation = 'source-over';
       ctx.drawImage(tmp, 0, 0);
     }
-    captureMargin(ctx);
+    captureMargin({ canvas: bands(THEMES[this.cur], W, H) }); // 장식 없이 하늘 띠만 여백으로
   }
 }
 
