@@ -11,7 +11,7 @@ import { store } from '../storage.js';
 import { play } from '../audio.js';
 import { drawSoundButton } from '../world.js';
 import { toggleMute } from '../main-helpers.js';
-import { drawChar } from '../characters.js';
+import { drawChar, charById, CHARACTERS } from '../characters.js';
 const btnChars = new Button('chars', 40, 0, 80, 20, { fill: 'O' });
 
 const btnHelp = new Button('help', 4, 4, 14, 14), btnSound = new Button('sound', 142, 4, 14, 14);
@@ -53,9 +53,11 @@ export const titleScene = {
     drawText(ctx, `BEST ${store.best}F`, 80, cy + 40, { align: 'center', color: 'W', shadow: 'K' });
     btnChars.set(40, cy + 52, 80, 20); btnChars.update(0); btnChars.draw(ctx, null);
     drawText(ctx, '★' + store.coins, 4, 22, { color: 'Y', shadow: 'K' });
-    rect(ctx, 20, H - 74, 120, 46, 'K'); dither(ctx, 21, H - 73, 118, 44, 0.5, 'D');
-    if (Math.floor(this.t / 0.5) % 2 === 0) drawText(ctx, 'TAP TO START', 80, H - 70, { align: 'center', color: 'W', shadow: 'K' });
-    drawText(ctx, `정답 모은 수 ${store.totalCorrect}`, 80, H - 50, { align: 'center', color: 'Y', shadow: 'K' });
+    drawWindow(ctx, 16, H - 78, 128, 50, 'K');
+    const blink = 0.5 + 0.5 * Math.sin(this.t * 5);
+    if (blink > 0.25) drawText(ctx, 'TAP TO START', 80, H - 72, { align: 'center', color: blink > 0.6 ? 'Y' : 'W', shadow: 'K' });
+    rect(ctx, 24, H - 60, 112, 1, 'D');
+    this.statsY = H - 56;
     drawText(ctx, 'v' + VERSION.split('.').slice(0, 2).join('.'), W - 2, H - 9, { align: 'right', color: 'W', shadow: 'K' });
     // 버튼
     rect(ctx, btnHelp.x, btnHelp.y, 14, 14, 'K'); rect(ctx, btnHelp.x + 1, btnHelp.y + 1, 12, 12, btnHelp.pressT > 0 ? 'G' : 'W');
@@ -66,6 +68,9 @@ export const titleScene = {
     }
   },
   drawOverlay(octx) {
+    const n = store.owned.filter((id) => charById(id)).length;
+    sysText(octx, `정답 ${store.totalCorrect}개 · 도감 ${n}/${CHARACTERS.length}`, 18, this.statsY ?? screen.H - 56, { width: 124, size: 7, color: 'Y', align: 'center', shadow: 'K', maxLines: 1 });
+    sysText(octx, `누적 ${store.totalFloors || 0}칸 · ${store.totalGames || 0}판`, 18, (this.statsY ?? screen.H - 56) + 12, { width: 124, size: 6, color: 'W', align: 'center', shadow: 'K', maxLines: 1 });
     sysText(octx, '캐릭터 도감', 40, Math.round(screen.H * 0.5) + 57, { width: 80, size: 8, color: 'W', align: 'center', shadow: 'K', maxLines: 1 });
     if (game.updateReady) sysText(octx, '새 버전이 있어요. 탭해서 새로고침', 28, screen.H - 25, { width: 128, size: 6, color: 'W', shadow: 'K', maxLines: 2 });
   },
