@@ -1,0 +1,4 @@
+numpy
+Pillow
+scipy
+# ffmpeg (system binary) for encoding

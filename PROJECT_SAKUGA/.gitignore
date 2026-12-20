@@ -1,0 +1,5 @@
+output/*/frames/
+output/*/strokes/
+output/*/checkpoint.json
+output/*/audio.wav
+__pycache__/
